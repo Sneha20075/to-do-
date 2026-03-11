@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>To Do List</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+
+*, *::before, *::after{
+box-sizing:border-box;
+margin:0;
+padding:0;
+}
+
+:root{
+--bg:#0b132b;
+--surface:#1c2541;
+--accent:#3a86ff;
+--accent2:#8338ec;
+--text:#ffffff;
+--muted:#9aa4b2;
+--done:#06d6a0;
+--radius:14px;
+}
+
+body{
+background:var(--bg);
+color:var(--text);
+font-family:'DM Sans',sans-serif;
+min-height:100vh;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:2rem;
+}
+
+.container{
+width:100%;
+max-width:520px;
+}
+
+header{
+margin-bottom:2rem;
+}
+
+.eyebrow{
+font-size:0.75rem;
+letter-spacing:0.2em;
+text-transform:uppercase;
+color:var(--accent);
+margin-bottom:6px;
+}
+
+h2{
+font-family:'Syne',sans-serif;
+font-size:2.5rem;
+font-weight:800;
+}
+
+h2 span{
+color:var(--accent2);
+}
+
+.input-row{
+display:flex;
+gap:8px;
+margin-bottom:1.5rem;
+}
+
+#taskInput{
+flex:1;
+padding:12px;
+border:none;
+border-radius:var(--radius);
+background:var(--surface);
+color:var(--text);
+font-size:1rem;
+outline:none;
+}
+
+#addBtn{
+background:var(--accent);
+color:white;
+border:none;
+border-radius:var(--radius);
+padding:0 16px;
+font-size:22px;
+cursor:pointer;
+}
+
+#addBtn:hover{
+background:#5a9cff;
+}
+
+.stats{
+font-size:14px;
+margin-bottom:10px;
+color:var(--muted);
+}
+
+.stats span{
+color:var(--text);
+font-weight:bold;
+}
+
+#taskList{
+list-style:none;
+display:flex;
+flex-direction:column;
+gap:10px;
+}
+
+li{
+background:var(--surface);
+padding:10px 12px;
+border-radius:var(--radius);
+display:flex;
+align-items:center;
+gap:10px;
+}
+
+.task-text{
+flex:1;
+}
+
+li.completed .task-text{
+text-decoration:line-through;
+color:var(--muted);
+}
+
+.check-btn{
+width:20px;
+height:20px;
+border-radius:50%;
+border:2px solid var(--muted);
+background:transparent;
+cursor:pointer;
+}
+
+li.completed .check-btn{
+background:var(--done);
+border-color:var(--done);
+}
+
+.deleteBtn{
+background:none;
+border:none;
+color:var(--muted);
+cursor:pointer;
+font-size:16px;
+}
+
+.deleteBtn:hover{
+color:#ff4d6d;
+}
+
+.empty{
+text-align:center;
+margin-top:30px;
+color:var(--muted);
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+<p class="eyebrow">Stay Organized</p>
+<h2>My To Do <span>List</span></h2>
+</header>
+
+<div class="input-row">
+<input type="text" id="taskInput" placeholder="Enter a task">
+<button id="addBtn">+</button>
+</div>
+
+<div class="stats" id="stats" style="display:none">
+<span id="totalCount">0</span> tasks •
+<span id="doneCount">0</span> completed
+</div>
+
+<ul id="taskList"></ul>
+
+<div class="empty" id="emptyState">
+No tasks yet
+</div>
+
+</div>
+
+<script>
+
+const input=document.querySelector("#taskInput")
+const button=document.querySelector("#addBtn")
+const list=document.querySelector("#taskList")
+const empty=document.querySelector("#emptyState")
+const stats=document.querySelector("#stats")
+const totalEl=document.querySelector("#totalCount")
+const doneEl=document.querySelector("#doneCount")
+
+function updateStats(){
+
+const total=list.children.length
+const done=list.querySelectorAll(".completed").length
+
+if(total===0){
+stats.style.display="none"
+empty.style.display="block"
+}else{
+stats.style.display="block"
+empty.style.display="none"
+}
+
+totalEl.textContent=total
+doneEl.textContent=done
+}
+
+function addTask(text){
+
+const li=document.createElement("li")
+
+const checkBtn=document.createElement("button")
+checkBtn.className="check-btn"
+
+const span=document.createElement("span")
+span.className="task-text"
+span.textContent=text
+
+const deleteBtn=document.createElement("button")
+deleteBtn.className="deleteBtn"
+deleteBtn.textContent="✕"
+
+checkBtn.addEventListener("click",function(){
+li.classList.toggle("completed")
+updateStats()
+})
+
+deleteBtn.addEventListener("click",function(){
+li.remove()
+updateStats()
+})
+
+li.appendChild(checkBtn)
+li.appendChild(span)
+li.appendChild(deleteBtn)
+
+list.appendChild(li)
+
+updateStats()
+}
+
+button.addEventListener("click",function(){
+
+const task=input.value.trim()
+
+if(task===""){
+return
+}
+
+addTask(task)
+
+input.value=""
+})
+
+input.addEventListener("keydown",function(e){
+if(e.key==="Enter"){
+button.click()
+}
+})
+
+updateStats()
+
+</script>
+
+</body>
+</html>
